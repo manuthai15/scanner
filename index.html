@@ -53,7 +53,22 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 #shoot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid var(--line);padding:0}
 #shoot:active{transform:scale(.94)}
 #auto[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#06261a}
-#done{justify-self:end}
+#done{justify-self:end;position:relative;width:76px;height:76px;border-radius:50%;padding:0;background:var(--ok);border:0;color:#06261a}
+#done svg{width:40px;height:40px;stroke-width:3}
+#cnt{position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font-size:14px;display:grid;place-items:center;padding:0 6px}
+#cnt:empty{display:none}
+#ask{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px;z-index:9}
+#ask form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px;width:100%;max-width:440px}
+#ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.okb{background:var(--ok);border-color:var(--ok);color:#06261a}
+#flist{display:grid;gap:10px}
+.fo{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:left;width:100%;min-height:72px;font-weight:600}
+.fo img,.fo .ph{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--sea)}
+.fo small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:4px}
+.fo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.pname{min-height:44px;font-weight:600}
+#fname2{font-size:20px;font-weight:700;min-height:56px}
 
 /* Révision */
 #rev{min-height:100%;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1100px;margin:0 auto;display:grid;gap:20px;align-content:start}
@@ -78,7 +93,7 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
 <!-- ACCUEIL -->
 <main id="home">
   <div>
-    <h1>Scanner auto</h1><p class="ver">Version 3</p>
+    <h1>Scanner auto</h1><p class="ver">Version 4</p>
     <p class="lead">Pose tes feuilles l'une après l'autre sur une table sombre : chaque page est repérée, prise toute seule, redressée et mise au propre comme un vrai scan.</p>
   </div>
   <button class="big pri" id="start"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Démarrer le scan</button>
@@ -87,7 +102,7 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
     <label class="sw"><input type="checkbox" id="crop" checked>Redresser et recadrer sur la feuille</label>
     <label class="sw"><input type="checkbox" id="sound" checked>Bip et vibration à chaque page</label>
   </div>
-  <button id="toRev" class="hide">Voir les pages déjà scannées</button>
+  <section id="folders" class="hide"><h2 style="margin-bottom:10px">Mes dossiers</h2><div id="flist"></div></section>
   <p id="homeErr" class="err" role="alert"></p>
 </main>
 
@@ -95,7 +110,7 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
 <section id="cam" class="hide" aria-label="Caméra">
   <div id="vwrap">
     <video id="v" playsinline muted autoplay></video>
-    <span id="vtag">V3</span><svg id="ov" aria-hidden="true"><polygon id="poly" points=""/></svg>
+    <span id="vtag">V4</span><svg id="ov" aria-hidden="true"><polygon id="poly" points=""/></svg>
     <div id="flash"></div>
     <div id="status"><span id="dot"></span><span id="stxt">Démarrage…</span></div>
     <svg id="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="rgba(13,28,36,.7)" stroke="#24414e" stroke-width="4"/><circle id="arc" cx="22" cy="22" r="18" fill="none" stroke="#2bb673" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 22 22)" stroke-linecap="round"/></svg>
@@ -105,26 +120,38 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
     <div class="ctl">
       <button id="auto" aria-pressed="true">Auto</button>
       <button id="shoot" aria-label="Prendre la photo maintenant"></button>
-      <button id="done" class="pri">Terminer <span id="cnt"></span></button>
+      <button id="done" aria-label="Valider : créer le dossier"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="cnt"></span></button>
     </div>
   </div>
 </section>
 
+<!-- NOM DU DOSSIER -->
+<div id="ask" class="hide" role="dialog" aria-modal="true" aria-labelledby="askh">
+  <form id="askf">
+    <h2 id="askh">Nom du dossier</h2>
+    <p class="lead" id="askp">Donne un nom ou un numéro à ce dossier.</p>
+    <input id="fname" type="text" autocomplete="off" enterkeyhint="done">
+    <div class="two"><button type="button" id="askNo">Continuer le scan</button><button type="submit" class="okb">Valider</button></div>
+  </form>
+</div>
+
 <!-- RÉVISION -->
 <main id="rev" class="hide">
-  <div class="row"><h2 id="rh">Pages</h2><button id="more"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Scanner encore</button></div>
+  <div class="row"><button id="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Mes dossiers</button><button id="more"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter des feuilles</button></div>
+  <label class="f" for="name">Nom du dossier<input id="name" type="text" autocomplete="off"></label>
+  <h2 id="rh">Feuilles</h2>
   <div id="pages"></div>
-  <h2>Enregistrer et envoyer</h2>
+  <h2>Envoyer le dossier</h2>
   <div class="opts">
-    <label class="f" for="name">Nom du document<input id="name" type="text" autocomplete="off"></label>
+    <div class="f"><span>Fichiers</span><div class="seg" id="mode"></div></div>
     <div class="f"><span>Format</span><div class="seg" id="fmt"></div></div>
     <div class="f"><span>Taille</span><div class="seg" id="size"></div></div>
   </div>
   <div class="out">
-    <button id="share" class="pri big"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer…</button>
+    <button id="share" class="okb big"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button>
     <button id="save" class="big"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Enregistrer</button>
     <button id="printBtn" class="big"><svg class="i" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg>Imprimer</button>
-    <button id="clear" class="big">Tout effacer</button>
+    <button id="clear" class="big">Supprimer le dossier</button>
   </div>
   <p id="msg" role="status"></p>
 </main>
@@ -140,10 +167,11 @@ const store={get(k,d){try{const v=localStorage.getItem('sa_'+k);return v===null?
 
 /* ---------- Réglages ---------- */
 const DELAYS=[['600','Rapide'],['1000','Normal'],['1800','Lent']];
-const FMTS=[['pdf','PDF'],['jpg','JPEG'],['png','PNG']];
+const FMTS=[['pdf','PDF'],['docx','Word'],['jpg','JPEG'],['png','PNG']];
 const SIZES=[['real','Réelle',0],['big','Grande',2480],['mid','Moyenne',1600],['small','Petite',900]];
 const FILTERS=[['doc','Scan noir sur blanc'],['doccolor','Scan couleur'],['bw','Noir et blanc pur'],['gray','Photo en gris'],['color','Photo d\u2019origine']];
-let delay=store.get('delay','1000'),fmt=store.get('fmt','pdf'),size=store.get('size','big');
+const MODES=[['one','Un seul fichier'],['each','Un fichier par feuille']];
+let delay=store.get('delay','1000'),fmt=store.get('fmt','pdf'),size=store.get('size','big'),mode=store.get('mode','one');
 for(const k of ['crop','sound'])$(k).checked=store.get(k,true),$(k).onchange=e=>store.set(k,e.target.checked);
 function seg(el,list,get,set){
   el.innerHTML=list.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===get()}">${l}</button>`).join('');
@@ -152,12 +180,40 @@ function seg(el,list,get,set){
 seg($('delay'),DELAYS,()=>delay,v=>{delay=v;store.set('delay',v)});
 seg($('fmt'),FMTS,()=>fmt,v=>{fmt=v;store.set('fmt',v)});
 seg($('size'),SIZES,()=>size,v=>{size=v;store.set('size',v)});
+seg($('mode'),MODES,()=>mode,v=>{mode=v;store.set('mode',v)});
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const stamp=()=>{const d=new Date();return `${today()} ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`};
 
 /* ---------- Pages ---------- */
 const pages=[];let uid=0;
-// page: {id, blob (JPEG pleine résolution, déjà recadrée), thumb (url), rot, filter}
+// page: {id, blob (JPEG pleine résolution, déjà recadrée), thumb (url), rot, filter, name}
+/* ---------- Dossiers (gardés dans le téléphone) ---------- */
+let folder=null; // {id,name,created}
+const DB=new Promise((res,rej)=>{try{const r=indexedDB.open('scanner-auto',1);r.onupgradeneeded=()=>r.result.createObjectStore('folders',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+function dbDo(mode,fn){return DB.then(db=>new Promise((res,rej)=>{const t=db.transaction('folders',mode),st=t.objectStore('folders');const rq=fn(st);t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)}))}
+const dbAll=()=>dbDo('readonly',s=>s.getAll()).catch(()=>[]);
+let saveT=null;
+function save(){if(!folder)return;clearTimeout(saveT);saveT=setTimeout(()=>{
+  folder.name=($('name').value.trim()||folder.name);
+  const rec={...folder,updated:Date.now(),pages:pages.map(p=>({blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||''}))};
+  dbDo('readwrite',s=>s.put(rec)).catch(()=>msg("Le dossier n'a pas pu être gardé dans le téléphone."));
+},250)}
+const fdate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function renderFolders(){
+  const all=(await dbAll()).sort((a,b)=>b.updated-a.updated);
+  $('folders').classList.toggle('hide',!all.length);
+  $('flist').innerHTML=all.map(f=>`<button class="fo" data-f="${f.id}">${f.pages[0]?`<img alt="" data-b="${f.id}">`:'<span class="ph"></span>'}<span><b>${esc(f.name)}</b><small>${f.pages.length} feuille${f.pages.length>1?'s':''} · ${fdate(f.updated)}</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  for(const f of all){const im=$('flist').querySelector(`img[data-b="${f.id}"]`);if(im)im.src=URL.createObjectURL(f.pages[0].blob)}
+}
+$('flist').onclick=async e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;
+  const f=(await dbAll()).find(x=>x.id===b.dataset.f);if(!f)return;
+  folder={id:f.id,name:f.name,created:f.created};pages.length=0;lastM=null;
+  for(const p of f.pages){const q={id:++uid,blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||'',thumb:''};q.thumb=await thumbOf(q);pages.push(q)}
+  $('name').value=f.name;openRev();
+};
+renderFolders();
 
 /* ---------- Caméra et détection ---------- */
 const v=$('v');let stream=null,timer=null,wake=null,auto=true;
@@ -363,27 +419,40 @@ async function capture(){
     }
   }
   const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
-  const p={id:++uid,blob,rot:0,filter:'doc',thumb:''};pages.push(p);
+  const p={id:++uid,blob,rot:0,filter:'doc',name:'',thumb:''};pages.push(p);save();
   p.thumb=await thumbOf(p);
   stripAdd(p);busy=false;setStatus('go','Page prise — pose la suivante');
 }
 function stripAdd(p){
   const s=$('strip');s.querySelector('.hint')?.remove();
   const im=new Image();im.src=p.thumb;im.alt='Page '+pages.length;s.appendChild(im);s.scrollLeft=s.scrollWidth;
-  $('cnt').textContent='('+pages.length+')';
+  $('cnt').textContent=pages.length;
 }
 function stripAll(){
   const s=$('strip');s.innerHTML=pages.length?'':'<span class="hint">Les pages apparaîtront ici.</span>';
   for(const p of pages){const im=new Image();im.src=p.thumb;s.appendChild(im)}
-  $('cnt').textContent=pages.length?'('+pages.length+')':'';
+  $('cnt').textContent=pages.length||'';
 }
 
-$('start').onclick=()=>{stripAll();startCam()};
+$('start').onclick=()=>{folder=null;pages.length=0;lastM=null;$('name').value='';msg('');stripAll();startCam()};
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);$('auto').textContent=auto?'Auto':'Manuel';stableMs=0;armed=true;setStatus();setRing(0)};
 $('shoot').onclick=()=>{if(busy)return;armed=false;lastM=prevM;capture()};
-$('done').onclick=()=>{stopCam();openRev()};
+$('done').onclick=()=>{
+  if(!pages.length){setStatus('off','Scanne au moins une feuille');return}
+  if(folder){stopCam();save();openRev();return}
+  stopCam();$('fname').value='Dossier '+stamp();
+  $('askp').textContent=`${pages.length} feuille${pages.length>1?'s':''} scannée${pages.length>1?'s':''}. Donne un nom ou un numéro à ce dossier.`;
+  $('ask').classList.remove('hide');setTimeout(()=>{$('fname').focus();$('fname').select()},50);
+};
+$('askNo').onclick=()=>{$('ask').classList.add('hide');startCam()};
+$('askf').onsubmit=e=>{
+  e.preventDefault();const n=$('fname').value.trim()||'Dossier '+stamp();
+  folder={id:'f'+Date.now(),name:n,created:Date.now()};$('name').value=n;
+  $('ask').classList.add('hide');save();openRev();
+};
 $('more').onclick=()=>{stripAll();startCam()};
-$('toRev').onclick=openRev;
+$('back').onclick=()=>{save();show('home');setTimeout(renderFolders,400)};
+$('name').oninput=save;
 
 /* ---------- Traitement d'image ---------- */
 /* Rend le papier blanc : on divise par l'éclairage estimé (image très floue) */
@@ -432,16 +501,15 @@ async function thumbOf(p){const c=await draw(p,500);return c.toDataURL('image/jp
 /* ---------- Révision ---------- */
 const icon=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 function openRev(){
-  show('rev');if(!$('name').value)$('name').value='Scan '+stamp();renderRev();
+  show('rev');window.scrollTo(0,0);if(!$('name').value)$('name').value=folder?folder.name:'Dossier '+stamp();renderRev();
 }
 function renderRev(){
-  $('rh').textContent=pages.length?`Pages (${pages.length})`:'Aucune page';
-  $('toRev').classList.toggle('hide',!pages.length);
-  for(const b of ['share','save','printBtn','clear'])$(b).disabled=!pages.length;
+  $('rh').textContent=pages.length?`Feuilles (${pages.length})`:'Aucune feuille';
+  for(const b of ['share','save','printBtn'])$(b).disabled=!pages.length;
   $('pages').innerHTML=pages.length?'<div class="pages">'+pages.map((p,i)=>`
     <div class="pg" data-id="${p.id}">
       <img src="${p.thumb}" alt="Page ${i+1}">
-      <div class="n">Page ${i+1}</div>
+      <input type="text" class="pname" aria-label="Nom de la feuille ${i+1}" placeholder="Feuille ${i+1}" value="${esc(p.name||'')}">
       <select aria-label="Filtre page ${i+1}">${FILTERS.map(([v,l])=>`<option value="${v}"${v===p.filter?' selected':''}>${l}</option>`).join('')}</select>
       <div class="tools">
         <button data-a="left" aria-label="Avant" ${i?'':'disabled'}>${icon('<path d="M15 6l-6 6 6 6"/>')}</button>
@@ -454,46 +522,78 @@ function renderRev(){
 $('pages').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const n=b.closest('.pg'),i=pages.findIndex(p=>p.id===+n.dataset.id),p=pages[i],a=b.dataset.a;
-  if(a==='rot'){p.rot=(p.rot+90)%360;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;return}
+  if(a==='rot'){p.rot=(p.rot+90)%360;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;save();return}
   if(a==='left'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
   if(a==='right'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
   if(a==='del')pages.splice(i,1);
-  renderRev();
+  renderRev();save();
 });
 $('pages').addEventListener('change',async e=>{
   const s=e.target.closest('select');if(!s)return;const n=s.closest('.pg'),p=pages.find(p=>p.id===+n.dataset.id);
-  p.filter=s.value;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;
+  p.filter=s.value;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;save();
+});
+$('pages').addEventListener('input',e=>{
+  const t=e.target.closest('.pname');if(!t)return;const p=pages.find(p=>p.id===+t.closest('.pg').dataset.id);p.name=t.value;save();
 });
 let armedClear=false;
 $('clear').onclick=()=>{
-  if(!armedClear){armedClear=true;$('clear').textContent='Confirmer ?';setTimeout(()=>{armedClear=false;$('clear').textContent='Tout effacer'},3000);return}
-  armedClear=false;$('clear').textContent='Tout effacer';pages.length=0;lastM=null;$('name').value='';renderRev();msg('');
+  if(!armedClear){armedClear=true;$('clear').textContent='Touche encore pour confirmer';setTimeout(()=>{armedClear=false;$('clear').textContent='Supprimer le dossier'},3000);return}
+  armedClear=false;$('clear').textContent='Supprimer le dossier';clearTimeout(saveT);
+  const id=folder&&folder.id;folder=null;pages.length=0;lastM=null;$('name').value='';msg('');
+  (id?dbDo('readwrite',s=>s.delete(id)).catch(()=>{}):Promise.resolve()).then(()=>{show('home');renderFolders()});
 };
 
 /* ---------- Export ---------- */
 function msg(t){$('msg').textContent=t}
-const safeName=()=>($('name').value.trim()||'Scan '+stamp()).replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim();
+const clean=t=>String(t).replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim();
+const safeName=()=>clean($('name').value.trim()||'Dossier '+stamp())||'Dossier';
+function pageNames(){const used={};return pages.map((p,i)=>{let n=clean(p.name||'')||`Feuille ${i+1}`;const k=n.toLowerCase();if(used[k]){used[k]++;n+=` (${used[k]})`}else used[k]=1;return n})}
 const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function build(){
   const max=SIZES.find(s=>s[0]===size)[2],q=size==='small'?.7:size==='mid'?.8:.88,base=safeName();
-  if(fmt==='pdf'){
+  const names=pageNames();
+  async function pdfOf(list){
     const {jsPDF}=window.jspdf;let doc;
-    for(const p of pages){
+    for(const p of list){
       const c=await draw(p,max),land=c.width>c.height,W=land?297:210,H=land?210:297;
       if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
       const s=Math.min(W/c.width,H/c.height),w=c.width*s,h=c.height*s;
       doc.addImage(c.toDataURL('image/jpeg',q),'JPEG',(W-w)/2,(H-h)/2,w,h,undefined,'FAST');
     }
-    return new File([doc.output('blob')],base+'.pdf',{type:'application/pdf'});
+    return doc.output('blob');
+  }
+  if(fmt==='docx'){
+    const W='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if(mode==='one'||pages.length===1)return new File([await docxOf(pages,max,q)],(mode==='one'?base:names[0])+'.docx',{type:W});
+    const out=[];for(let i=0;i<pages.length;i++)out.push(new File([await docxOf([pages[i]],max,q)],names[i]+'.docx',{type:W}));return out;
+  }
+  if(fmt==='pdf'){
+    if(mode==='one'||pages.length===1)return new File([await pdfOf(pages)],(mode==='one'?base:names[0])+'.pdf',{type:'application/pdf'});
+    const out=[];for(let i=0;i<pages.length;i++)out.push(new File([await pdfOf([pages[i]])],names[i]+'.pdf',{type:'application/pdf'}));return out;
   }
   const mime=fmt==='png'?'image/png':'image/jpeg';
-  if(pages.length===1)return new File([await blobOf(await draw(pages[0],max),mime,q)],base+'.'+fmt,{type:mime});
+  if(pages.length===1)return new File([await blobOf(await draw(pages[0],max),mime,q)],(pages[0].name?names[0]:base)+'.'+fmt,{type:mime});
   const files=[];
-  for(let i=0;i<pages.length;i++)files.push(new File([await blobOf(await draw(pages[i],max),mime,q)],`${base} - page ${i+1}.${fmt}`,{type:mime}));
+  for(let i=0;i<pages.length;i++)files.push(new File([await blobOf(await draw(pages[i],max),mime,q)],names[i]+'.'+fmt,{type:mime}));
   return files;
 }
+/* Fichier Word (.docx) : une feuille par page, image pleine page. S'ouvre aussi dans Google Docs. */
+async function docxOf(list,max,q){
+  const z=new JSZip(),rels=[],body=[];
+  for(let i=0;i<list.length;i++){
+    const c=await draw(list[i],max||2480),b=await blobOf(c,'image/jpeg',q);
+    z.file(`word/media/image${i+1}.jpeg`,b);rels.push(`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i+1}.jpeg"/>`);
+    const maxW=6.9,maxH=10.2,s=Math.min(maxW/c.width,maxH/c.height),cx=Math.round(c.width*s*914400),cy=Math.round(c.height*s*914400);
+    body.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr>${i?'<w:r><w:br w:type="page"/></w:r>':''}<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${i+1}" name="Feuille ${i+1}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${i+1}" name="image${i+1}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${i+1}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`);
+  }
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>');
+  z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>');
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
 const kb=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(n/1024))+' Ko';
-async function asZip(files){const z=new JSZip();for(const f of files)z.file(f.name,f);return new File([await z.generateAsync({type:'blob'})],safeName()+'.zip',{type:'application/zip'})}
+async function asZip(files){const z=new JSZip(),d=z.folder(safeName());for(const f of files)d.file(f.name,f);return new File([await z.generateAsync({type:'blob'})],safeName()+'.zip',{type:'application/zip'})}
 function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 
 $('share').onclick=async()=>{
@@ -521,6 +621,7 @@ $('printBtn').onclick=async()=>{
   msg('');window.print();
 };
 
+document.addEventListener('contextmenu',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 /* ---------- Appli installable ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
