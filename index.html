@@ -31,7 +31,7 @@ h1{font-size:40px;line-height:1.05;margin:0}
 .seg button{min-height:42px;padding:0 14px;border-radius:999px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw{display:flex;align-items:center;gap:10px;font-weight:600}
-.sw input{width:24px;height:24px;accent-color:var(--acc)}
+.sw input{width:24px;height:24px;flex:none;accent-color:var(--acc)}
 .err{color:#ff7ab8;font-weight:600}
 
 /* Caméra */
@@ -68,6 +68,15 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backgr
 .fo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .pname{min-height:44px;font-weight:600}
+details.set>summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.set[open]>summary{margin-bottom:4px}
+.note{color:var(--mute);font-size:14px;margin:0}
+#q{margin-bottom:10px}
+#tagbar{margin-bottom:10px}
+.chip{display:inline-block;background:var(--sea);border-radius:999px;padding:2px 9px;font-size:13px;margin:4px 4px 0 0;color:var(--ink);font-weight:600}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:20;display:grid;place-content:center;gap:18px;padding:24px;text-align:center}
+#bkwarn{background:#3a2c12;border:1px solid #7a5a1c;border-radius:14px;padding:12px 14px;margin:0;font-weight:600}
+.ocrs{color:var(--mute);font-size:14px;margin:0}
 #fname2{font-size:20px;font-weight:700;min-height:56px}
 
 /* Révision */
@@ -79,7 +88,7 @@ h2{font-size:22px;margin:0}
 .pg .n{font-weight:700;font-size:14px;color:var(--mute)}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .tools button{min-height:44px;padding:0;border-radius:10px}
-select,input[type=text]{font:16px system-ui,Roboto,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+select,input[type=text],input[type=search]{font:16px system-ui,Roboto,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 label.f,div.f{display:grid;gap:6px;font-weight:600}
 .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -93,24 +102,42 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
 <!-- ACCUEIL -->
 <main id="home">
   <div>
-    <h1>Scanner auto</h1><p class="ver">Version 4</p>
+    <h1>Scanner auto</h1><p class="ver">Version 5</p>
     <p class="lead">Pose tes feuilles l'une après l'autre sur une table sombre : chaque page est repérée, prise toute seule, redressée et mise au propre comme un vrai scan.</p>
   </div>
   <button class="big pri" id="start"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Démarrer le scan</button>
-  <div class="set">
+  <p id="bkwarn" class="hide"></p>
+  <section id="folders" class="hide"><h2 style="margin-bottom:10px">Mes dossiers</h2>
+    <input id="q" type="search" placeholder="Chercher : nom, mot-clé, mot écrit sur la feuille" aria-label="Chercher dans mes dossiers">
+    <div id="tagbar" class="seg"></div>
+    <div id="flist"></div><p id="nores" class="note hide">Aucun dossier ne correspond.</p></section>
+  <details class="set" id="settings"><summary>Réglages</summary>
     <div class="row"><span>Attente avant la photo</span><div class="seg" id="delay"></div></div>
     <label class="sw"><input type="checkbox" id="crop" checked>Redresser et recadrer sur la feuille</label>
     <label class="sw"><input type="checkbox" id="sound" checked>Bip et vibration à chaque page</label>
-  </div>
-  <section id="folders" class="hide"><h2 style="margin-bottom:10px">Mes dossiers</h2><div id="flist"></div></section>
+    <label class="sw"><input type="checkbox" id="hq" checked>Haute qualité (pleine résolution de l'appareil photo)</label>
+    <label class="sw"><input type="checkbox" id="ocrAuto" checked>Reconnaître le texte des feuilles automatiquement</label>
+    <label class="f" for="tpl">Modèle de nom des dossiers<input id="tpl" type="text" autocomplete="off"></label>
+    <p class="note">Tu peux écrire {date}, {heure} et {numero} : ils seront remplacés automatiquement. Exemple : « Facture {date} n°{numero} ».</p>
+    <div class="f"><span>Supprimer automatiquement les dossiers plus vieux que</span><div class="seg" id="adel"></div></div>
+    <label class="sw"><input type="checkbox" id="lockOn">Verrouiller l'appli (empreinte ou code du téléphone)</label>
+    <p id="lockMsg" class="note"></p>
+    <div class="f"><span>Sauvegarde de tous mes dossiers</span>
+      <div class="out"><button id="bkSave" type="button">Faire une sauvegarde</button><button id="bkLoad" type="button">Restaurer une sauvegarde</button></div>
+      <input id="bkFile" type="file" accept=".zip,application/zip" class="hide"></div>
+    <p id="bkMsg" class="note" role="status"></p>
+    <p class="note"><b>Vie privée :</b> tes scans restent uniquement dans ce téléphone. Rien n'est envoyé sur internet, sauf ce que tu choisis toi-même d'envoyer. La reconnaissance du texte se fait aussi dans le téléphone.</p>
+  </details>
   <p id="homeErr" class="err" role="alert"></p>
 </main>
+
+<div id="lock" class="hide"><h1>Scanner auto</h1><p class="lead">L'appli est verrouillée.</p><button id="unlock" class="big pri">Déverrouiller</button><p id="lockErr" class="err"></p></div>
 
 <!-- CAMÉRA -->
 <section id="cam" class="hide" aria-label="Caméra">
   <div id="vwrap">
     <video id="v" playsinline muted autoplay></video>
-    <span id="vtag">V4</span><svg id="ov" aria-hidden="true"><polygon id="poly" points=""/></svg>
+    <span id="vtag">V5</span><svg id="ov" aria-hidden="true"><polygon id="poly" points=""/></svg>
     <div id="flash"></div>
     <div id="status"><span id="dot"></span><span id="stxt">Démarrage…</span></div>
     <svg id="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="rgba(13,28,36,.7)" stroke="#24414e" stroke-width="4"/><circle id="arc" cx="22" cy="22" r="18" fill="none" stroke="#2bb673" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 22 22)" stroke-linecap="round"/></svg>
@@ -139,13 +166,16 @@ label.f,div.f{display:grid;gap:6px;font-weight:600}
 <main id="rev" class="hide">
   <div class="row"><button id="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Mes dossiers</button><button id="more"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter des feuilles</button></div>
   <label class="f" for="name">Nom du dossier<input id="name" type="text" autocomplete="off"></label>
+  <label class="f" for="tags">Mots-clés (séparés par des virgules)<input id="tags" type="text" autocomplete="off" placeholder="ex. : impôts, maison, 2026"></label>
   <h2 id="rh">Feuilles</h2>
+  <div class="row"><p id="ocrs" class="ocrs"></p><button id="ocrBtn" type="button">Reconnaître le texte</button></div>
   <div id="pages"></div>
   <h2>Envoyer le dossier</h2>
   <div class="opts">
     <div class="f"><span>Fichiers</span><div class="seg" id="mode"></div></div>
     <div class="f"><span>Format</span><div class="seg" id="fmt"></div></div>
     <div class="f"><span>Taille</span><div class="seg" id="size"></div></div>
+    <label class="f" for="pw">Mot de passe du PDF (facultatif)<input id="pw" type="text" autocomplete="off" placeholder="Laisse vide pour aucun mot de passe"></label>
   </div>
   <div class="out">
     <button id="share" class="okb big"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer</button>
@@ -172,7 +202,9 @@ const SIZES=[['real','Réelle',0],['big','Grande',2480],['mid','Moyenne',1600],[
 const FILTERS=[['doc','Scan noir sur blanc'],['doccolor','Scan couleur'],['bw','Noir et blanc pur'],['gray','Photo en gris'],['color','Photo d\u2019origine']];
 const MODES=[['one','Un seul fichier'],['each','Un fichier par feuille']];
 let delay=store.get('delay','1000'),fmt=store.get('fmt','pdf'),size=store.get('size','big'),mode=store.get('mode','one');
-for(const k of ['crop','sound'])$(k).checked=store.get(k,true),$(k).onchange=e=>store.set(k,e.target.checked);
+for(const k of ['crop','sound','hq','ocrAuto'])$(k).checked=store.get(k,true),$(k).onchange=e=>store.set(k,e.target.checked);
+const ADEL=[['0','Jamais'],['30','30 jours'],['90','3 mois'],['365','1 an']];let adel=store.get('adel','0');
+$('tpl').value=store.get('tpl','Dossier {date} {heure}');$('tpl').oninput=e=>store.set('tpl',e.target.value);
 function seg(el,list,get,set){
   el.innerHTML=list.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===get()}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);for(const x of el.children)x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v)};
@@ -181,6 +213,12 @@ seg($('delay'),DELAYS,()=>delay,v=>{delay=v;store.set('delay',v)});
 seg($('fmt'),FMTS,()=>fmt,v=>{fmt=v;store.set('fmt',v)});
 seg($('size'),SIZES,()=>size,v=>{size=v;store.set('size',v)});
 seg($('mode'),MODES,()=>mode,v=>{mode=v;store.set('mode',v)});
+seg($('adel'),ADEL,()=>adel,v=>{adel=v;store.set('adel',v);autoDelete()});
+function tplName(){
+  const d=new Date(),p2=x=>String(x).padStart(2,'0');const n=store.get('counter',0)+1;store.set('counter',n);
+  const t=($('tpl').value||'Dossier {date} {heure}');
+  return t.replace(/\{date\}/gi,`${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()}`).replace(/\{heure\}/gi,`${p2(d.getHours())}h${p2(d.getMinutes())}`).replace(/\{num[eé]ro\}/gi,String(n).padStart(3,'0')).trim()||'Dossier';
+}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const stamp=()=>{const d=new Date();return `${today()} ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`};
 
@@ -195,25 +233,159 @@ const dbAll=()=>dbDo('readonly',s=>s.getAll()).catch(()=>[]);
 let saveT=null;
 function save(){if(!folder)return;clearTimeout(saveT);saveT=setTimeout(()=>{
   folder.name=($('name').value.trim()||folder.name);
-  const rec={...folder,updated:Date.now(),pages:pages.map(p=>({blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||''}))};
+  folder.tags=$('tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const rec={...folder,updated:Date.now(),pages:pages.map(p=>({blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||'',ocr:p.ocr||null}))};
   dbDo('readwrite',s=>s.put(rec)).catch(()=>msg("Le dossier n'a pas pu être gardé dans le téléphone."));
 },250)}
 const fdate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let tagSel='',thumbUrls=[];
 async function renderFolders(){
   const all=(await dbAll()).sort((a,b)=>b.updated-a.updated);
   $('folders').classList.toggle('hide',!all.length);
-  $('flist').innerHTML=all.map(f=>`<button class="fo" data-f="${f.id}">${f.pages[0]?`<img alt="" data-b="${f.id}">`:'<span class="ph"></span>'}<span><b>${esc(f.name)}</b><small>${f.pages.length} feuille${f.pages.length>1?'s':''} · ${fdate(f.updated)}</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
-  for(const f of all){const im=$('flist').querySelector(`img[data-b="${f.id}"]`);if(im)im.src=URL.createObjectURL(f.pages[0].blob)}
+  const tags=[...new Set(all.flatMap(f=>f.tags||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
+  if(tagSel&&!tags.includes(tagSel))tagSel='';
+  $('tagbar').classList.toggle('hide',!tags.length);
+  $('tagbar').innerHTML=tags.length?[['','Tous'],...tags.map(t=>[t,t])].map(([v,l])=>`<button type="button" data-t="${esc(v)}" aria-pressed="${v===tagSel}">${esc(l)}</button>`).join(''):'';
+  const q=norm($('q').value).split(/\s+/).filter(Boolean);
+  const list=all.filter(f=>{
+    if(tagSel&&!(f.tags||[]).includes(tagSel))return false;
+    if(!q.length)return true;
+    const hay=norm([f.name,...(f.tags||[]),...f.pages.map(p=>(p.name||'')+' '+(p.ocr?.text||''))].join(' '));
+    return q.every(w=>hay.includes(w));
+  });
+  thumbUrls.forEach(u=>URL.revokeObjectURL(u));thumbUrls=[];
+  $('flist').innerHTML=list.map(f=>`<button class="fo" data-f="${f.id}">${f.pages[0]?`<img alt="" data-b="${f.id}">`:'<span class="ph"></span>'}<span><b>${esc(f.name)}</b><small>${f.pages.length} feuille${f.pages.length>1?'s':''} · ${fdate(f.updated)}</small>${(f.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  $('nores').classList.toggle('hide',!!list.length||!all.length);
+  for(const f of list){const im=$('flist').querySelector(`img[data-b="${f.id}"]`);if(im){const u=URL.createObjectURL(f.pages[0].blob);thumbUrls.push(u);im.src=u}}
+  backupWarn(all.length);
 }
+$('q').oninput=()=>renderFolders();
+$('tagbar').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tagSel=b.dataset.t;renderFolders()};
 $('flist').onclick=async e=>{
   const b=e.target.closest('[data-f]');if(!b)return;
   const f=(await dbAll()).find(x=>x.id===b.dataset.f);if(!f)return;
-  folder={id:f.id,name:f.name,created:f.created};pages.length=0;lastM=null;
-  for(const p of f.pages){const q={id:++uid,blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||'',thumb:''};q.thumb=await thumbOf(q);pages.push(q)}
-  $('name').value=f.name;openRev();
+  folder={id:f.id,name:f.name,created:f.created,tags:f.tags||[]};pages.length=0;lastM=null;ocrToken++;
+  for(const p of f.pages){const q={id:++uid,blob:p.blob,rot:p.rot,filter:p.filter,name:p.name||'',ocr:p.ocr||null,thumb:''};q.thumb=await thumbOf(q);pages.push(q)}
+  $('name').value=f.name;$('tags').value=(f.tags||[]).join(', ');$('pw').value='';openRev();
 };
-renderFolders();
+
+/* ---------- Suppression automatique ---------- */
+async function autoDelete(){
+  const days=+adel;if(!days)return;const lim=Date.now()-days*864e5;
+  const old=(await dbAll()).filter(f=>f.updated<lim&&(!folder||f.id!==folder.id));
+  if(!old.length)return;
+  await dbDo('readwrite',s=>{for(const f of old)s.delete(f.id)}).catch(()=>{});
+  renderFolders();
+}
+
+/* ---------- Sauvegarde ---------- */
+function backupWarn(n){
+  const last=store.get('lastBackup',0),days=Math.floor((Date.now()-last)/864e5);
+  const show=n>0&&days>=7;$('bkwarn').classList.toggle('hide',!show);
+  if(show)$('bkwarn').innerHTML=(last?`Ta dernière sauvegarde date de ${days} jours.`:`Tu n'as encore jamais fait de sauvegarde.`)+` Pense à en faire une dans <a href="#settings" style="color:inherit">Réglages</a> pour ne pas perdre tes dossiers si tu changes de téléphone.`;
+}
+$('bkwarn').onclick=e=>{if(e.target.tagName==='A'){e.preventDefault();$('settings').open=true;$('bkSave').scrollIntoView({behavior:'smooth',block:'center'})}};
+$('bkSave').onclick=async()=>{
+  const all=await dbAll();if(!all.length){$('bkMsg').textContent="Il n'y a encore aucun dossier à sauvegarder.";return}
+  if(!window.JSZip){$('bkMsg').textContent="Connecte-toi une fois à internet pour activer la sauvegarde.";return}
+  $('bkMsg').textContent='Préparation de la sauvegarde…';
+  const z=new JSZip();z.file('scanner-auto.json',JSON.stringify({app:'scanner-auto',version:5,date:Date.now()}));
+  for(const f of all){
+    const meta={id:f.id,name:f.name,created:f.created,updated:f.updated,tags:f.tags||[],pages:f.pages.map((p,i)=>({file:`p${i+1}.jpg`,rot:p.rot,filter:p.filter,name:p.name||'',ocr:p.ocr||null}))};
+    const d=z.folder(f.id);d.file('dossier.json',JSON.stringify(meta));f.pages.forEach((p,i)=>d.file(`p${i+1}.jpg`,p.blob));
+  }
+  const file=new File([await z.generateAsync({type:'blob'})],`Sauvegarde Scanner auto ${today()}.zip`,{type:'application/zip'});
+  download(file);store.set('lastBackup',Date.now());backupWarn(0);
+  $('bkMsg').textContent=`Sauvegarde enregistrée dans tes téléchargements (${all.length} dossier${all.length>1?'s':''}, ${kb(file.size)}). Garde ce fichier en lieu sûr, par exemple dans ton Drive.`;
+};
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.JSZip){$('bkMsg').textContent="Connecte-toi une fois à internet pour activer la restauration.";return}
+  try{
+    $('bkMsg').textContent='Restauration…';
+    const z=await JSZip.loadAsync(f);if(!z.file('scanner-auto.json'))throw 0;
+    const metas=z.file(/dossier\.json$/);let n=0;
+    for(const mf of metas){
+      const meta=JSON.parse(await mf.async('string')),dir=mf.name.replace(/dossier\.json$/,'');
+      const pg=[];for(const p of meta.pages){const b=await z.file(dir+p.file).async('blob');pg.push({blob:new Blob([b],{type:'image/jpeg'}),rot:p.rot,filter:p.filter,name:p.name,ocr:p.ocr})}
+      await dbDo('readwrite',s=>s.put({id:meta.id,name:meta.name,created:meta.created,updated:meta.updated,tags:meta.tags||[],pages:pg}));n++;
+    }
+    $('bkMsg').textContent=`${n} dossier${n>1?'s':''} restauré${n>1?'s':''}.`;renderFolders();
+  }catch(err){$('bkMsg').textContent="Ce fichier n'est pas une sauvegarde de Scanner auto."}
+};
+
+/* ---------- Verrouillage (empreinte ou code du téléphone) ---------- */
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const lockSupported=!!(window.PublicKeyCredential&&navigator.credentials);
+$('lockOn').checked=!!store.get('lockId','');
+async function verify(){
+  const id=store.get('lockId','');if(!id)return true;
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});
+  return true;
+}
+$('lockOn').onchange=async e=>{
+  $('lockMsg').textContent='';
+  if(!e.target.checked){
+    try{await verify();store.set('lockId','');$('lockMsg').textContent='Verrouillage désactivé.'}catch(err){e.target.checked=true;$('lockMsg').textContent="Il faut confirmer avec ton empreinte pour désactiver le verrouillage."}
+    return;
+  }
+  if(!lockSupported){e.target.checked=false;$('lockMsg').textContent="Ce navigateur ne permet pas le verrouillage. Ouvre l'appli dans Chrome.";return}
+  try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Scanner auto'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'scanner',displayName:'Scanner auto'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    store.set('lockId',b64(c.rawId));$('lockMsg').textContent="Verrouillage activé : l'appli demandera ton empreinte (ou le code du téléphone) à chaque ouverture.";
+  }catch(err){e.target.checked=false;$('lockMsg').textContent="Le verrouillage n'a pas pu être activé. Vérifie qu'une empreinte ou un code est réglé sur ton téléphone."}
+};
+let unlocked=!store.get('lockId','');
+async function tryUnlock(){
+  $('lockErr').textContent='';
+  try{await verify();unlocked=true;$('lock').classList.add('hide');renderFolders();autoDelete()}
+  catch(e){$('lockErr').textContent="Déverrouillage annulé. Touche « Déverrouiller » pour réessayer."}
+}
+$('unlock').onclick=tryUnlock;
+// on reverrouille quand l'appli reste en arrière-plan plus d'une minute
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(!store.get('lockId',''))return;
+  if(document.visibilityState==='hidden')hiddenAt=Date.now();
+  else if(hiddenAt&&Date.now()-hiddenAt>60000){unlocked=false;$('lock').classList.remove('hide')}
+});
+if(!unlocked){$('lock').classList.remove('hide');tryUnlock()}else{renderFolders();autoDelete()}
+
+/* ---------- Reconnaissance du texte (OCR, faite dans le téléphone) ---------- */
+let tw=null,ocrToken=0,ocrBusy=false;
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function ocrWorker(){
+  if(tw)return tw;
+  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  tw=await Tesseract.createWorker('fra');return tw;
+}
+function ocrStatus(extra){
+  if(!pages.length){$('ocrs').textContent='';return}
+  const d=pages.filter(p=>p.ocr&&p.ocr.rot===p.rot).length;
+  $('ocrs').textContent=extra||(d===pages.length?'Texte reconnu sur toutes les feuilles : le PDF est cherchable.':`Texte reconnu : ${d} feuille${d>1?'s':''} sur ${pages.length}.`);
+  $('ocrBtn').classList.toggle('hide',d===pages.length||ocrBusy);
+}
+async function runOcr(){
+  if(ocrBusy)return;ocrBusy=true;const tok=++ocrToken;
+  try{
+    ocrStatus('Préparation de la reconnaissance du texte…');
+    const w=await ocrWorker();
+    for(let i=0;i<pages.length;i++){
+      if(tok!==ocrToken)break;const p=pages[i];if(p.ocr&&p.ocr.rot===p.rot)continue;
+      ocrStatus(`Lecture du texte : feuille ${i+1} sur ${pages.length}…`);
+      const c=await draw({...p,filter:p.filter==='color'||p.filter==='doccolor'?'doc':p.filter},2200);
+      const {data}=await w.recognize(c);
+      if(tok!==ocrToken)break;
+      p.ocr={rot:p.rot,text:(data.text||'').trim(),words:(data.words||[]).filter(x=>x.confidence>30&&x.text.trim()).map(x=>({t:x.text,b:[x.bbox.x0/c.width,x.bbox.y0/c.height,x.bbox.x1/c.width,x.bbox.y1/c.height].map(v=>Math.round(v*1e4)/1e4)}))};
+      save();
+    }
+  }catch(e){ocrBusy=false;ocrStatus("La reconnaissance du texte n'a pas pu démarrer. Il faut internet la première fois.");$('ocrBtn').classList.remove('hide');return}
+  ocrBusy=false;if(tok===ocrToken)ocrStatus();
+}
+$('ocrBtn').onclick=runOcr;
 
 /* ---------- Caméra et détection ---------- */
 const v=$('v');let stream=null,timer=null,wake=null,auto=true;
@@ -225,7 +397,7 @@ async function startCam(){
   $('homeErr').textContent='';
   if(!navigator.mediaDevices?.getUserMedia){$('homeErr').textContent="Ce navigateur ne donne pas accès à la caméra. Ouvre l'appli dans Chrome.";return}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    const hq=$('hq').checked;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:hq?4096:1920},height:{ideal:hq?3072:1080}}});
   }catch(e){$('homeErr').textContent="Accès à la caméra refusé. Autorise la caméra pour cette appli dans les réglages de Chrome, puis réessaie.";return}
   v.srcObject=stream;await v.play().catch(()=>{});
   try{const tr=stream.getVideoTracks()[0];const cap=tr.getCapabilities?.()||{};if(cap.focusMode?.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
@@ -434,25 +606,25 @@ function stripAll(){
   $('cnt').textContent=pages.length||'';
 }
 
-$('start').onclick=()=>{folder=null;pages.length=0;lastM=null;$('name').value='';msg('');stripAll();startCam()};
+$('start').onclick=()=>{folder=null;ocrToken++;pages.length=0;lastM=null;$('name').value='';$('tags').value='';$('pw').value='';msg('');stripAll();startCam()};
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);$('auto').textContent=auto?'Auto':'Manuel';stableMs=0;armed=true;setStatus();setRing(0)};
 $('shoot').onclick=()=>{if(busy)return;armed=false;lastM=prevM;capture()};
 $('done').onclick=()=>{
   if(!pages.length){setStatus('off','Scanne au moins une feuille');return}
   if(folder){stopCam();save();openRev();return}
-  stopCam();$('fname').value='Dossier '+stamp();
+  stopCam();$('fname').value=tplName();
   $('askp').textContent=`${pages.length} feuille${pages.length>1?'s':''} scannée${pages.length>1?'s':''}. Donne un nom ou un numéro à ce dossier.`;
   $('ask').classList.remove('hide');setTimeout(()=>{$('fname').focus();$('fname').select()},50);
 };
 $('askNo').onclick=()=>{$('ask').classList.add('hide');startCam()};
 $('askf').onsubmit=e=>{
   e.preventDefault();const n=$('fname').value.trim()||'Dossier '+stamp();
-  folder={id:'f'+Date.now(),name:n,created:Date.now()};$('name').value=n;
+  folder={id:'f'+Date.now(),name:n,created:Date.now(),tags:[]};$('name').value=n;
   $('ask').classList.add('hide');save();openRev();
 };
 $('more').onclick=()=>{stripAll();startCam()};
-$('back').onclick=()=>{save();show('home');setTimeout(renderFolders,400)};
-$('name').oninput=save;
+$('back').onclick=()=>{save();ocrToken++;ocrBusy=false;show('home');setTimeout(renderFolders,400)};
+$('name').oninput=save;$('tags').oninput=save;
 
 /* ---------- Traitement d'image ---------- */
 /* Rend le papier blanc : on divise par l'éclairage estimé (image très floue) */
@@ -502,6 +674,7 @@ async function thumbOf(p){const c=await draw(p,500);return c.toDataURL('image/jp
 const icon=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 function openRev(){
   show('rev');window.scrollTo(0,0);if(!$('name').value)$('name').value=folder?folder.name:'Dossier '+stamp();renderRev();
+  ocrStatus();if($('ocrAuto').checked&&pages.some(p=>!p.ocr||p.ocr.rot!==p.rot))runOcr();
 }
 function renderRev(){
   $('rh').textContent=pages.length?`Feuilles (${pages.length})`:'Aucune feuille';
@@ -522,11 +695,11 @@ function renderRev(){
 $('pages').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const n=b.closest('.pg'),i=pages.findIndex(p=>p.id===+n.dataset.id),p=pages[i],a=b.dataset.a;
-  if(a==='rot'){p.rot=(p.rot+90)%360;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;save();return}
+  if(a==='rot'){p.rot=(p.rot+90)%360;p.thumb=await thumbOf(p);n.querySelector('img').src=p.thumb;save();ocrStatus();if($('ocrAuto').checked)runOcr();return}
   if(a==='left'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
   if(a==='right'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
   if(a==='del')pages.splice(i,1);
-  renderRev();save();
+  renderRev();save();ocrStatus();
 });
 $('pages').addEventListener('change',async e=>{
   const s=e.target.closest('select');if(!s)return;const n=s.closest('.pg'),p=pages.find(p=>p.id===+n.dataset.id);
@@ -539,7 +712,7 @@ let armedClear=false;
 $('clear').onclick=()=>{
   if(!armedClear){armedClear=true;$('clear').textContent='Touche encore pour confirmer';setTimeout(()=>{armedClear=false;$('clear').textContent='Supprimer le dossier'},3000);return}
   armedClear=false;$('clear').textContent='Supprimer le dossier';clearTimeout(saveT);
-  const id=folder&&folder.id;folder=null;pages.length=0;lastM=null;$('name').value='';msg('');
+  const id=folder&&folder.id;folder=null;ocrToken++;ocrBusy=false;pages.length=0;lastM=null;$('name').value='';msg('');
   (id?dbDo('readwrite',s=>s.delete(id)).catch(()=>{}):Promise.resolve()).then(()=>{show('home');renderFolders()});
 };
 
@@ -552,13 +725,25 @@ const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function build(){
   const max=SIZES.find(s=>s[0]===size)[2],q=size==='small'?.7:size==='mid'?.8:.88,base=safeName();
   const names=pageNames();
+  const pw=$('pw').value;
   async function pdfOf(list){
     const {jsPDF}=window.jspdf;let doc;
+    const opt=land=>({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true,...(pw?{encryption:{userPassword:pw,ownerPassword:pw,userPermissions:['print','copy']}}:{})});
     for(const p of list){
       const c=await draw(p,max),land=c.width>c.height,W=land?297:210,H=land?210:297;
-      if(!doc)doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});else doc.addPage('a4',land?'l':'p');
-      const s=Math.min(W/c.width,H/c.height),w=c.width*s,h=c.height*s;
-      doc.addImage(c.toDataURL('image/jpeg',q),'JPEG',(W-w)/2,(H-h)/2,w,h,undefined,'FAST');
+      if(!doc){doc=new jsPDF(opt(land));doc.setProperties({title:base,creator:'Scanner auto'})}else doc.addPage('a4',land?'l':'p');
+      const s=Math.min(W/c.width,H/c.height),w=c.width*s,h=c.height*s,ox=(W-w)/2,oy=(H-h)/2;
+      doc.addImage(c.toDataURL('image/jpeg',q),'JPEG',ox,oy,w,h,undefined,'FAST');
+      // texte invisible par-dessus l'image : le PDF devient cherchable et le texte copiable
+      if(p.ocr&&p.ocr.rot===p.rot&&p.ocr.words?.length){
+        doc.setFont('helvetica','normal');doc.setTextColor(0,0,0);
+        for(const wd of p.ocr.words){
+          const [x0,y0,x1,y1]=wd.b,hh=(y1-y0)*h,ww=(x1-x0)*w;if(hh<=0||ww<=0)continue;
+          const fs=Math.max(2,hh/0.3528*0.92);doc.setFontSize(fs);
+          const tw2=doc.getTextWidth(wd.t);
+          try{doc.text(wd.t,ox+x0*w,oy+y1*h-hh*0.18,{renderingMode:'invisible',horizontalScale:tw2>0?ww/tw2:1})}catch(e){}
+        }
+      }
     }
     return doc.output('blob');
   }
